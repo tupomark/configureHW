@@ -1,19 +1,20 @@
-"""Command-line demonstration of the parser at the grammar stage."""
+"""Command-line demonstration of constant evaluation."""
 
 import argparse
 import sys
 from pathlib import Path
 
-from .parser import ConfigError, parse
+from .evaluator import evaluate
+from .parser import ConfigError
 
 
 def main(argv=None):
-    """Read a source file and display the parsed syntax tree."""
+    """Read a source file and display the evaluated configuration."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", "-i", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        print(parse(args.input.read_text(encoding="utf-8")).pretty())
+        print(evaluate(args.input.read_text(encoding="utf-8")))
     except (OSError, UnicodeError, ConfigError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
