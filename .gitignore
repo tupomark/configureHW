@@ -14,3 +14,7 @@ dist/
 *.zip
 *.bin
 *.pdf
+*.toml
+.coverage
+.coverage.*
+htmlcov/

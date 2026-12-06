@@ -37,6 +37,10 @@ ignored { broken syntax
             "{ x -> (1,). }", "{ x -> (1 2). }", "{ x -> 'x. }",
             "{ x -> \"x\". }", "(def x 1) {}", "{ x -> @[x. }",
             "=begin\nnot closed\n{}", "{} {}", "{} extra", "(1, 2)",
+            "(defx 1); {}", "(def x1); {}", "(def _x2); {}",
+            "(def x 1); { a -> @[x1]. }", "{}\n=end",
+            "{ x -> (1,,2). }", "{ x -> { y -> 1 }. }",
+            "{ x -> (+1). }", "{ x -> (1, 02). }",
         )
         for source in invalid:
             with self.subTest(source=source):
@@ -48,3 +52,28 @@ ignored { broken syntax
         self.assertEqual(str(parse("{}").data), "start")
         self.assertEqual(str(parse("=begin\r\n=end\r\n{}").data),
                          "start")
+
+    def test_names_and_comment_boundaries(self):
+        """Keep valid ASCII names and distinguish comments from strings."""
+        source = """(def def 17);
+(def _Upper @[def]);
+{
+    def -> @[_Upper]. *> inline comment
+    _ -> 'literal *> =begin =end @[def]'.
+    x -> (
+        =begin
+        tokens that would otherwise be invalid
+        =end
+        1, (2, 3), { inner -> 4. }
+    ).
+}
+"""
+        tree = parse(source)
+        self.assertEqual(str(tree.data), "start")
+        self.assertEqual(len(list(tree.find_data("declaration"))), 2)
+        self.assertEqual(len(list(tree.find_data("reference"))), 2)
+        for invalid in ("{ имя -> 1. }", "{ x-y -> 1. }",
+                        "{ x -> @[x2]. }", "{ x -> (0). }"):
+            with self.subTest(source=invalid):
+                with self.assertRaises(ConfigError):
+                    parse(invalid)

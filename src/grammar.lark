@@ -1,5 +1,5 @@
 start: declaration* mapping
-declaration: "(" "def" NAME value ")" ";"
+declaration: "(" _DEF NAME value ")" ";"
 ?value: number | string | array | mapping | reference
 number: NUMBER
 string: STRING
@@ -7,7 +7,8 @@ array: "(" [value ("," value)*] ")"
 mapping: "{" pair* "}"
 pair: NAME "->" value "."
 reference: "@[" NAME "]"
-NAME: /[_a-zA-Z]+/
+_DEF: /def(?![_a-zA-Z0-9])/
+NAME: /[_a-zA-Z]+(?![_a-zA-Z0-9])/
 NUMBER: /[1-9][0-9]*/
 STRING: /'[^'\r\n]*'/
 LINE_COMMENT: /\*>[^\r\n]*/
