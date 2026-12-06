@@ -1,0 +1,20 @@
+start: declaration* mapping
+declaration: "(" "def" NAME value ")" ";"
+?value: number | string | array | mapping | reference
+number: NUMBER
+string: STRING
+array: "(" [value ("," value)*] ")"
+mapping: "{" pair* "}"
+pair: NAME "->" value "."
+reference: "@[" NAME "]"
+NAME: /[_a-zA-Z]+/
+NUMBER: /[1-9][0-9]*/
+STRING: /'[^'\r\n]*'/
+LINE_COMMENT: /\*>[^\r\n]*/
+BLOCK_COMMENT.2: /(?m:^[ \t]*=begin[ \t]*\r?\n[\s\S]*?^[ \t]*=end[ \t]*(?=\r?$))/
+%import common.WS_INLINE
+NEWLINE: /\r?\n/
+%ignore WS_INLINE
+%ignore NEWLINE
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
